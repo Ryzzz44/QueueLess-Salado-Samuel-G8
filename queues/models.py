@@ -68,6 +68,7 @@ class QueueTicket(models.Model):
         COMPLETED = 'COMPLETED', 'Completed'
         SKIPPED = 'SKIPPED', 'Skipped'
         CANCELLED = 'CANCELLED', 'Cancelled'
+        EXPIRED = 'EXPIRED', 'Expired'
 
     ACTIVE_STATUSES = [Status.WAITING, Status.SERVING]
 
@@ -97,6 +98,14 @@ class QueueTicket(models.Model):
     def __str__(self):
         return f'{self.ticket_code} - {self.student.username}'
 
+    @classmethod
+    def expire_old_tickets(cls):
+        """Close tickets from previous days that were never served (ISS-02)."""
+        return cls.objects.filter(
+            status__in=cls.ACTIVE_STATUSES,
+            queue_date__lt=timezone.localdate(),
+        ).update(status=cls.Status.EXPIRED, finished_at=timezone.now())
+
     @property
     def ticket_code(self):
         return f'{self.service.code}-{self.number:03d}'
@@ -111,7 +120,7 @@ class QueueTicket(models.Model):
 
     @property
     def is_expired(self):
-        return self.status in self.ACTIVE_STATUSES and not self.is_today
+        return self.status == self.Status.EXPIRED or (self.status in self.ACTIVE_STATUSES and not self.is_today)
 
     @property
     def position(self):
@@ -136,6 +145,7 @@ class QueueTicket(models.Model):
             'COMPLETED': 'primary',
             'SKIPPED': 'danger',
             'CANCELLED': 'secondary',
+            'EXPIRED': 'secondary',
         }[self.status]
 
     @property

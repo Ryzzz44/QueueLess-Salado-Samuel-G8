@@ -100,6 +100,7 @@ def service_toggle(request, pk):
 
 @role_required(STUDENT)
 def service_list(request):
+    QueueTicket.expire_old_tickets()
     services = Service.objects.filter(is_open=True)
     active_ids = set(
         request.user.queue_tickets.filter(
@@ -134,6 +135,7 @@ def join_queue(request, pk):
 
 @role_required(STUDENT)
 def my_tickets(request):
+    QueueTicket.expire_old_tickets()
     tickets = request.user.queue_tickets.select_related('service')
     active = [t for t in tickets if t.is_active]
     history = [t for t in tickets if not t.is_active]
@@ -142,6 +144,7 @@ def my_tickets(request):
 
 @login_required
 def ticket_detail(request, pk):
+    QueueTicket.expire_old_tickets()
     ticket = get_object_or_404(QueueTicket.objects.select_related('service', 'student'), pk=pk)
     # Students may only see their own tickets; staff may see any ticket.
     if request.user.role != STAFF and ticket.student != request.user:
@@ -205,6 +208,7 @@ def ticket_delete(request, pk):
 
 @role_required(STAFF)
 def queue_board(request, pk):
+    QueueTicket.expire_old_tickets()
     service = get_object_or_404(Service, pk=pk)
     today = service.todays_tickets().select_related('student')
     context = {
