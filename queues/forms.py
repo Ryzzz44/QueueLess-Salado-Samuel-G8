@@ -17,6 +17,18 @@ class ServiceForm(forms.ModelForm):
             raise forms.ValidationError('A service with this name already exists.')
         return name
 
+    def clean_office(self):
+        office = self.cleaned_data['office'].strip()
+        if len(office) < 2:
+            raise forms.ValidationError('Office must be at least 2 characters.')
+        return office
+
+    def clean_description(self):
+        description = self.cleaned_data.get('description', '').strip()
+        if len(description) > 500:
+            raise forms.ValidationError('Description must be 500 characters or fewer.')
+        return description
+
     def clean_code(self):
         # Accept "reg" and store "REG"; the model validator then checks the format.
         return self.cleaned_data['code'].strip().upper()
