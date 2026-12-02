@@ -35,6 +35,7 @@ A full vertical slice: models and migrations in PostgreSQL/Supabase, Django view
 - Only one ticket can be "Now Serving" per service; staff must complete or skip it before calling the next
 - Only **waiting** tickets can be edited or cancelled; only **finished** tickets can be removed
 - A service with queue records cannot be deleted; it can be closed instead
+- Tickets from previous days that were never served are marked **Expired** automatically
 
 ### Access control
 
@@ -49,6 +50,13 @@ A full vertical slice: models and migrations in PostgreSQL/Supabase, Django view
 | `User` (accounts) | username, email, role (Student/Staff), contact number, photo | —                                                         |
 | `Service`         | name, code, office, description, is_open                     | `created_by` → User                                       |
 | `QueueTicket`     | number, queue_date, purpose, status, timestamps              | `student` → User, `service` → Service, `served_by` → User |
+
+## Hardening (Project Development 3)
+
+- **Error handling:** custom 404, 403 and 500 pages; invalid IDs use `get_object_or_404`
+- **Security:** every queue view requires login and checks the role in the view; students can only access their own tickets; delete and update actions are POST-only with CSRF tokens; `SECRET_KEY`, `DEBUG` and `ALLOWED_HOSTS` come from `.env`
+- **Data integrity:** database constraints (one active ticket per student per service per day, ticket number ≥ 1, valid status and role), validators on all form fields, `transaction.atomic()` with row locking for queue numbers, redirect after every POST
+- **Fixed PD2 issues:** old unserved tickets now expire automatically (ISS-02), dashboard badge layout (ISS-05), profile photos served when `DEBUG=False` (ISS-04)
 
 ## Standard Features (Project Development 1)
 
@@ -82,8 +90,30 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/
 
+## Running the Tests
+
+The project has **35 automated tests** (`accounts/tests.py` and `queues/tests.py`) covering valid and invalid input, login-required pages, role-based access, blocked access to other users' records, POST-only actions, confirmation before delete, business rules, and regression tests for PD2 issues.
+
+```bash
+venv\Scripts\activate
+python manage.py test
+```
+
+Expected result:
+
+```
+Ran 35 tests in 0.5s
+OK
+```
+
+Tests run on a temporary in-memory database, so they are fast and **never change your Supabase data**. To run them against PostgreSQL instead, set `TEST_WITH_POSTGRES=True` in `.env`.
+
+Run a single app's tests with `python manage.py test queues` or `python manage.py test accounts`.
+
 ## Branching
 
 - `main`: stable code only
 - `develop`: integration branch
-- `feature/service-management`, `feature/virtual-queue`: feature branches merged into `develop` through pull requests
+- PD2: `feature/service-management`, `feature/virtual-queue`
+- PD3: `fix/pd2-issues`, `hardening/validation-security`, `test/core-feature-tests`
+- All work branches are merged into `develop` through pull requests, and `develop` into `main` at the end of each increment
