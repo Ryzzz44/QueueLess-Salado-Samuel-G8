@@ -3,9 +3,11 @@ Django settings for queueless project.
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -14,11 +16,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load variables from the .env file
 load_dotenv(BASE_DIR / '.env')
 
-# SECURITY: secret key and debug come from .env (never hard-coded)
+# SECURITY: secret key, debug and hosts come from .env (never hard-coded)
 SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('SECRET_KEY is missing. Add it to your .env file.')
+
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()]
 
 
 # Application definition
@@ -73,6 +78,13 @@ DATABASES = {
     )
 }
 
+# Automated tests run on a temporary in-memory SQLite database so they are fast and
+# never touch the real Supabase data. Set TEST_WITH_POSTGRES=True to test on PostgreSQL.
+if 'test' in sys.argv and os.getenv('TEST_WITH_POSTGRES', 'False') != 'True':
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+    # A fast password hasher keeps the test run short (tests only; real passwords use PBKDF2).
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+
 
 # Password validation
 
@@ -114,3 +126,11 @@ MAILERS = {
     },
 }
 AUTH_USER_MODEL = 'accounts.User'
+
+
+# Security hardening
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SAMESITE = 'Lax'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
