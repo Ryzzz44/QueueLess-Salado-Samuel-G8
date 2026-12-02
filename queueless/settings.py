@@ -3,6 +3,7 @@ Django settings for queueless project.
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -76,6 +77,13 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+
+# Automated tests run on a temporary in-memory SQLite database so they are fast and
+# never touch the real Supabase data. Set TEST_WITH_POSTGRES=True to test on PostgreSQL.
+if 'test' in sys.argv and os.getenv('TEST_WITH_POSTGRES', 'False') != 'True':
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+    # A fast password hasher keeps the test run short (tests only; real passwords use PBKDF2).
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 
 # Password validation
