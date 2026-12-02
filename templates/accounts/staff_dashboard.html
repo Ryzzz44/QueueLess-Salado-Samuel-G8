@@ -30,9 +30,9 @@
     {% for s in services %}
     <div class="col-md-6 col-lg-4">
         <div class="card card-hover h-100"><div class="card-body p-4">
-            <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <h5 class="fw-semibold mb-0">{{ s.name }}</h5>
-                {% if s.is_open %}<span class="badge text-bg-success">Open</span>{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+                {% if s.is_open %}<span class="badge text-bg-success flex-shrink-0">Open</span>{% else %}<span class="badge text-bg-secondary flex-shrink-0">Closed</span>{% endif %}
             </div>
             <div class="small text-muted mb-3">{{ s.office }}</div>
             <div class="d-flex justify-content-between small mb-3">

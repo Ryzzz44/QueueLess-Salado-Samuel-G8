@@ -64,6 +64,7 @@ def dashboard_redirect(request):
 
 @role_required(User.Role.STUDENT)
 def student_dashboard(request):
+    QueueTicket.expire_old_tickets()
     tickets = request.user.queue_tickets.select_related('service')
     active = [t for t in tickets if t.is_active]
     context = {
@@ -76,6 +77,7 @@ def student_dashboard(request):
 
 @role_required(User.Role.STAFF)
 def staff_dashboard(request):
+    QueueTicket.expire_old_tickets()
     today = QueueTicket.objects.filter(queue_date=timezone.localdate())
     context = {
         'student_count': User.objects.filter(role=User.Role.STUDENT).count(),
