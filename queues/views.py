@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -116,15 +116,20 @@ def join_queue(request, pk):
     if request.method == 'POST':
         form = JoinQueueForm(request.POST, service=service, student=request.user)
         if form.is_valid():
-            with transaction.atomic():
-                # Lock the service row so two students never get the same number.
-                locked = Service.objects.select_for_update().get(pk=service.pk)
-                ticket = form.save(commit=False)
-                ticket.service = locked
-                ticket.student = request.user
-                ticket.queue_date = timezone.localdate()
-                ticket.number = locked.next_ticket_number()
-                ticket.save()
+            try:
+                with transaction.atomic():
+                    # Lock the service row so two students never get the same number.
+                    locked = Service.objects.select_for_update().get(pk=service.pk)
+                    ticket = form.save(commit=False)
+                    ticket.service = locked
+                    ticket.student = request.user
+                    ticket.queue_date = timezone.localdate()
+                    ticket.number = locked.next_ticket_number()
+                    ticket.save()
+            except IntegrityError:
+                # The database constraint caught a duplicate (e.g. a double-click on Submit).
+                messages.error(request, 'You already have an active ticket for this service today.')
+                return redirect('my_tickets')
             messages.success(request, f'You joined the queue! Your number is {ticket.ticket_code}.')
             return redirect('ticket_detail', pk=ticket.pk)
         messages.error(request, 'Please correct the errors below.')
