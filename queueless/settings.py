@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -14,11 +15,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load variables from the .env file
 load_dotenv(BASE_DIR / '.env')
 
-# SECURITY: secret key and debug come from .env (never hard-coded)
+# SECURITY: secret key, debug and hosts come from .env (never hard-coded)
 SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('SECRET_KEY is missing. Add it to your .env file.')
+
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()]
 
 
 # Application definition
@@ -114,3 +118,11 @@ MAILERS = {
     },
 }
 AUTH_USER_MODEL = 'accounts.User'
+
+
+# Security hardening
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SAMESITE = 'Lax'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
