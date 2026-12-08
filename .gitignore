@@ -225,3 +225,7 @@ __marimo__/
 .vscode/
 
 media/
+
+
+# Collected static files (built on the server)
+staticfiles/
