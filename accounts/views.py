@@ -12,6 +12,21 @@ from .forms import LoginForm, ProfileForm, RegisterForm
 from .models import User
 
 
+def home(request):
+    """Public landing page. Logged-in users go straight to their dashboard."""
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    QueueTicket.expire_old_tickets()
+    today = timezone.localdate()
+    todays = QueueTicket.objects.filter(queue_date=today)
+    context = {
+        'services': Service.objects.filter(is_open=True).order_by('name'),
+        'waiting_today': todays.filter(status=QueueTicket.Status.WAITING).count(),
+        'served_today': todays.filter(status=QueueTicket.Status.COMPLETED).count(),
+    }
+    return render(request, 'home.html', context)
+
+
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
