@@ -1,54 +1,39 @@
 {% extends 'base.html' %}
 {% block title %}Student Dashboard | QueueLess{% endblock %}
 {% block content %}
-<div class="ql-hero mb-4">
-    <div class="small text-uppercase opacity-75 fw-semibold">Student Dashboard</div>
-    <h2 class="fw-bold mb-1">Hi, {{ user.first_name|default:user.username }}! 👋</h2>
-    <p class="mb-0 opacity-75">Join a queue from anywhere and check your place in line.</p>
-</div>
+<header class="page-head">
+    <h1>Hi, {{ user.first_name|default:user.username }}</h1>
+    <p>Take a number from anywhere and check your place in line.</p>
+</header>
 
-{% if active_tickets %}
-<h5 class="fw-semibold">Your active tickets</h5>
-<div class="row g-4 mb-4">
-    {% for t in active_tickets %}
-    <div class="col-md-6 col-lg-4">
-        <a href="{% url 'ticket_detail' t.pk %}" class="text-decoration-none text-reset">
-            <div class="card card-hover h-100 border-start border-4" style="border-color:var(--ql-primary)!important;"><div class="card-body p-4">
-                <div class="small text-muted">{{ t.service.name }}</div>
-                <div class="fs-2 fw-bold" style="color:var(--ql-primary)">{{ t.ticket_code }}</div>
-                <span class="badge rounded-pill text-bg-{{ t.status_badge }}">{{ t.status_label }}</span>
-                {% if t.position %}<span class="small ms-2">Position: <strong>{{ t.position }}</strong></span>{% endif %}
-            </div></div>
+<section class="section">
+    <h2 class="sec-title">Your tickets</h2>
+    {% if active_tickets %}
+    <div class="stub-row">
+        {% for t in active_tickets %}
+        <a href="{% url 'ticket_detail' t.pk %}" class="stub stub-enter">
+            <div class="stub__top">
+                <p class="stub__label">{{ t.service.name }}</p>
+                <p class="stub__num">{{ t.ticket_code }}</p>
+            </div>
+            <div class="stub__cut"></div>
+            <div class="stub__bottom">
+                <span>{% if t.status == 'SERVING' %}It’s your turn{% elif t.position == 1 %}You’re next{% elif t.position %}{{ t.position }} in line{% endif %}</span>
+                <strong>{{ t.status_label }}</strong>
+            </div>
         </a>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
-{% endif %}
+    {% else %}
+    <p class="empty">You’re not in any queue right now. <a href="{% url 'service_list' %}">Get a number</a> from one of the {{ open_services }} open service{{ open_services|pluralize }}.</p>
+    {% endif %}
+</section>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card card-hover h-100"><div class="card-body p-4">
-            <div class="ql-icon indigo"><i class="bi bi-ticket-perforated"></i></div>
-            <h5 class="fw-semibold">Join a Queue</h5>
-            <p class="text-muted small">{{ open_services }} service{{ open_services|pluralize }} open right now.</p>
-            <a href="{% url 'service_list' %}" class="btn btn-sm btn-primary">Get a Number <i class="bi bi-arrow-right"></i></a>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card card-hover h-100"><div class="card-body p-4">
-            <div class="ql-icon cyan"><i class="bi bi-list-check"></i></div>
-            <h5 class="fw-semibold">My Tickets</h5>
-            <p class="text-muted small">{{ active_tickets|length }} active &middot; {{ completed_count }} completed</p>
-            <a href="{% url 'my_tickets' %}" class="btn btn-sm btn-primary">View Tickets <i class="bi bi-arrow-right"></i></a>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card card-hover h-100"><div class="card-body p-4">
-            <div class="ql-icon green"><i class="bi bi-person-badge"></i></div>
-            <h5 class="fw-semibold">My Profile</h5>
-            <p class="text-muted small">View and update your personal details.</p>
-            <a href="{% url 'profile' %}" class="btn btn-sm btn-primary">Go to Profile <i class="bi bi-arrow-right"></i></a>
-        </div></div>
-    </div>
-</div>
+<section class="section">
+    <ul class="row-list">
+        <li><a class="link-row" href="{% url 'service_list' %}"><span><strong>Join a queue</strong><small>{{ open_services }} service{{ open_services|pluralize }} open right now</small></span><i class="bi bi-chevron-right"></i></a></li>
+        <li><a class="link-row" href="{% url 'my_tickets' %}"><span><strong>My tickets</strong><small>{{ active_tickets|length }} active, {{ completed_count }} completed</small></span><i class="bi bi-chevron-right"></i></a></li>
+        <li><a class="link-row" href="{% url 'profile' %}"><span><strong>Profile</strong><small>Your name, email, contact number and photo</small></span><i class="bi bi-chevron-right"></i></a></li>
+    </ul>
+</section>
 {% endblock %}

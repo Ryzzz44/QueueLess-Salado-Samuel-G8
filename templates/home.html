@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}QueueLess | Virtual queue for school services{% endblock %}
+{% block main_class %}ql-home{% endblock %}
+{% block extra_head %}
+<style>
+    main.ql-home { padding-top: 0; overflow-x: clip; }
+
+    /* Hero: centred, faint curved lines behind, gradient on the promise */
+    .hero { position: relative; text-align: center; padding: 6.5rem 0 4rem; }
+    .hero__lines { position: absolute; inset: -80px -10% auto; height: 760px; width: 120%; pointer-events: none; opacity: .55; }
+    .hero__lines path { fill: none; stroke: rgba(255, 255, 255, .09); stroke-width: 1; }
+    .hero .container { position: relative; }
+    .hero__pill { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .9rem .4rem .5rem; border: 1px solid var(--p-line-strong); border-radius: 999px; background: rgba(255, 255, 255, .03); font-size: .875rem; color: var(--p-text); margin-bottom: 2rem; }
+    .hero__pill .dot { width: 22px; height: 22px; border-radius: 50%; background: rgba(34, 197, 94, .15); display: inline-flex; align-items: center; justify-content: center; }
+    .hero__pill .dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p-green); box-shadow: 0 0 10px var(--p-green); }
+    .hero h1 { font-weight: 500 !important; font-size: clamp(2.9rem, 6.6vw, 5.6rem); line-height: 1.02; letter-spacing: -.04em; max-width: 15ch; margin: 0 auto 1.6rem; color: #eef2f7; }
+    .hero__lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; color: var(--p-text); max-width: 36rem; margin: 0 auto 2.25rem; }
+    .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+
+    /* Product shot in a glowing gradient frame */
+    .shot { position: relative; max-width: 1080px; margin: 4.5rem auto 0; }
+    .shot::before { content: ""; position: absolute; inset: 10% 12% -6%; background: radial-gradient(closest-side, rgba(90, 185, 252, .22), transparent); filter: blur(40px); z-index: 0; }
+    .shot__frame { position: relative; z-index: 1; padding: 3.25rem 0 0 3.25rem; border-radius: 40px 40px 28px 28px; background: linear-gradient(135deg, #0f2a44 0%, #164a74 50%, #2f86c6 100%); overflow: hidden; }
+    .shot__frame img { display: block; width: 100%; height: auto; border-top-left-radius: 18px; border-left: 1px solid rgba(255, 255, 255, .14); border-top: 1px solid rgba(255, 255, 255, .14); box-shadow: -20px -10px 60px rgba(10, 13, 20, .5); }
+    .shot__stub { position: absolute; z-index: 2; left: -2.5rem; bottom: 2.5rem; width: 300px; text-align: left; backdrop-filter: blur(16px); background: linear-gradient(180deg, rgba(23, 32, 50, .9), rgba(16, 21, 31, .92)); animation: shot-stub 900ms var(--ease-enter) 300ms both; }
+    @keyframes shot-stub { from { opacity: 0; transform: translateY(20px) scale(.98); } }
+
+    /* Live line */
+    .live { text-align: center; padding: 4.5rem 0 1rem; }
+    .live p { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.4rem, 2.6vw, 2rem); letter-spacing: -.03em; color: var(--p-ink); margin: 0 0 .5rem; }
+    .live small { color: var(--p-muted); font-size: .95rem; }
+
+    /* Sections */
+    .band { padding: 5.5rem 0 0; }
+    .band__head { text-align: center; max-width: 36rem; margin: 0 auto 3rem; }
+    .band__head h2 { font-weight: 500 !important; font-size: clamp(1.9rem, 3.6vw, 2.8rem); letter-spacing: -.04em; line-height: 1.1; margin: 0 0 .75rem; }
+    .band__head p { color: var(--p-muted); margin: 0; font-size: 1.05rem; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: step; }
+    .steps li { counter-increment: step; padding: 1.75rem 1.5rem 1.6rem; border: 1px solid var(--p-line); border-radius: var(--r-lg); background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01)); }
+    .steps li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; font-family: var(--font-display); font-weight: 500; color: var(--p-action-ink); background: var(--p-accent); margin-bottom: 1.25rem; }
+    .steps h3 { font-weight: 550 !important; font-size: 1.1rem; letter-spacing: -.015em; margin: 0 0 .45rem; }
+    .steps p { color: var(--p-muted); font-size: .95rem; line-height: 1.55; margin: 0; }
+
+    .closing { position: relative; margin: 5.5rem 0 4.5rem; padding: 4rem 2rem; text-align: center; border-radius: 28px; border: 1px solid rgba(90, 185, 252, .25); background: radial-gradient(600px 240px at 50% 0%, rgba(90, 185, 252, .28), transparent 70%), linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .01)); overflow: hidden; }
+    .closing h2 { font-weight: 500 !important; font-size: clamp(1.9rem, 3.6vw, 2.8rem); letter-spacing: -.04em; margin: 0 0 .75rem; }
+    .closing p { color: var(--p-muted); margin: 0 0 2rem; }
+    .ql-footer { margin-top: 0 !important; }
+
+    @media (max-width: 991.98px) {
+        .hero { padding: 4rem 0 3rem; }
+        .shot { margin-top: 3rem; }
+        .shot__frame { padding: 1.5rem 0 0 1.5rem; border-radius: 24px 24px 18px 18px; }
+        .shot__stub { left: 1rem; bottom: -2rem; width: 240px; }
+        .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .live { padding-top: 4.5rem; }
+    }
+    @media (max-width: 575.98px) {
+        .steps { grid-template-columns: 1fr; }
+        .shot__stub { position: relative; left: auto; bottom: auto; margin: -2rem auto 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+    <svg class="hero__lines" viewBox="0 0 1600 760" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-40 120 C 260 40, 420 380, 700 300 S 1180 40, 1640 220"/>
+        <path d="M-40 520 C 200 420, 380 640, 640 560 S 1100 300, 1640 520"/>
+        <path d="M200 -40 C 320 200, 120 420, 360 760"/>
+        <path d="M1380 -40 C 1240 220, 1480 420, 1260 760"/>
+        <path d="M-40 330 C 300 260, 520 120, 820 160 S 1300 420, 1640 360"/>
+    </svg>
+    <div class="container">
+        <div class="hero__pill"><span class="dot" aria-hidden="true"></span>{{ services|length }} service{{ services|length|pluralize }} open now</div>
+        <h1 id="hero-title">Get in line without standing in one</h1>
+        <p class="hero__lead">Take a number for the Registrar, Cashier or Library from your phone, watch your place in line, and walk in when it’s your turn.</p>
+        <div class="hero__actions">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create an account</a>
+            <a href="{% url 'login' %}" class="btn btn-light btn-lg">Log in</a>
+        </div>
+
+        <div class="shot">
+            <div class="shot__frame">
+                <img src="{% static 'img/app-board.jpg' %}" width="1440" height="640" alt="The staff queue board in QueueLess, showing the number now being served and the students waiting">
+            </div>
+            <div class="stub shot__stub" aria-hidden="true">
+                <div class="stub__top">
+                    <p class="stub__label">Your number</p>
+                    <p class="stub__num">REG-016</p>
+                </div>
+                <div class="stub__cut" style="--p-bg:#141b28"></div>
+                <div class="stub__bottom"><span>Now serving REG-014</span><strong>2 ahead</strong></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="live" aria-label="Today">
+    <div class="container">
+        {% if served_today %}
+        <p>{{ served_today }} student{{ served_today|pluralize }} served today</p>
+        <small>{{ waiting_today }} waiting right now across {{ services|length }} open service{{ services|length|pluralize }}.</small>
+        {% else %}
+        <p>{{ waiting_today }} student{{ waiting_today|pluralize }} in line right now</p>
+        <small>Across {{ services|length }} open service{{ services|length|pluralize }}.</small>
+        {% endif %}
+    </div>
+</section>
+
+<section class="band" aria-labelledby="how-title">
+    <div class="container">
+        <div class="band__head">
+            <h2 id="how-title">From your phone to the counter</h2>
+            <p>Four steps, and no standing around in between.</p>
+        </div>
+        <ol class="steps">
+            <li><h3>Choose a service</h3><p>Pick one that’s open and say what you need.</p></li>
+            <li><h3>Get your number</h3><p>You receive the next number for that office, like REG-001.</p></li>
+            <li><h3>Wait anywhere</h3><p>Your ticket shows your place and who’s being served.</p></li>
+            <li><h3>Go in when called</h3><p>The page tells you when it’s your turn and where to go.</p></li>
+        </ol>
+    </div>
+</section>
+
+<section class="band" aria-labelledby="services-title">
+    <div class="container">
+        <div class="band__head">
+            <h2 id="services-title">Open today</h2>
+            <p>Live from the queue. Log in to take a number.</p>
+        </div>
+        {% if services %}
+        <ul class="row-list">
+            {% for service in services %}
+            <li class="q-row">
+                <div><h3>{{ service.name }}</h3><p class="muted"><span class="status status--open">Open</span> &nbsp;{{ service.office }}</p></div>
+                <p class="figure"><strong>{{ service.waiting_count }}</strong>waiting</p>
+                <p class="figure"><strong>{% if service.now_serving %}{{ service.now_serving.ticket_code }}{% else %}None{% endif %}</strong>now serving</p>
+                <a href="{% url 'login' %}" class="btn btn-light">Log in to join</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty text-center">No services are open right now. Check again during office hours.</p>
+        {% endif %}
+    </div>
+</section>
+
+<div class="container">
+    <section class="closing" aria-labelledby="close-title">
+        <h2 id="close-title">Your turn, without the wait</h2>
+        <p>Creating a student account takes less than a minute.</p>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create an account</a>
+    </section>
+</div>
+{% endblock %}
