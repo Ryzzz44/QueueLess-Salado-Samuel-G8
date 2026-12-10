@@ -1,51 +1,38 @@
 {% extends 'base.html' %}
 {% block title %}Staff Dashboard | QueueLess{% endblock %}
 {% block content %}
-<div class="ql-hero mb-4">
-    <div class="small text-uppercase opacity-75 fw-semibold">Staff Dashboard</div>
-    <h2 class="fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}!</h2>
-    <p class="mb-0 opacity-75">Manage services and keep the line moving.</p>
-</div>
-
-<div class="row g-4 mb-4">
-    <div class="col-6 col-md-3"><div class="card h-100 text-center"><div class="card-body">
-        <div class="display-6 fw-bold" style="color:var(--ql-primary)">{{ waiting_today }}</div><div class="small text-muted">Waiting today</div>
-    </div></div></div>
-    <div class="col-6 col-md-3"><div class="card h-100 text-center"><div class="card-body">
-        <div class="display-6 fw-bold text-success">{{ served_today }}</div><div class="small text-muted">Served today</div>
-    </div></div></div>
-    <div class="col-6 col-md-3"><div class="card h-100 text-center"><div class="card-body">
-        <div class="display-6 fw-bold">{{ services|length }}</div><div class="small text-muted">Services</div>
-    </div></div></div>
-    <div class="col-6 col-md-3"><div class="card h-100 text-center"><div class="card-body">
-        <div class="display-6 fw-bold">{{ student_count }}</div><div class="small text-muted">Registered Students</div>
-    </div></div></div>
-</div>
-
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h5 class="fw-semibold mb-0">Today's queues</h5>
-    <a href="{% url 'service_manage_list' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-gear"></i> Manage Services</a>
-</div>
-<div class="row g-4">
-    {% for s in services %}
-    <div class="col-md-6 col-lg-4">
-        <div class="card card-hover h-100"><div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <h5 class="fw-semibold mb-0">{{ s.name }}</h5>
-                {% if s.is_open %}<span class="badge text-bg-success flex-shrink-0">Open</span>{% else %}<span class="badge text-bg-secondary flex-shrink-0">Closed</span>{% endif %}
-            </div>
-            <div class="small text-muted mb-3">{{ s.office }}</div>
-            <div class="d-flex justify-content-between small mb-3">
-                <span>Now serving: <strong>{% if s.now_serving %}{{ s.now_serving.ticket_code }}{% else %}-{% endif %}</strong></span>
-                <span>{{ s.waiting_count }} waiting</span>
-            </div>
-            <a href="{% url 'queue_board' s.pk %}" class="btn btn-sm btn-primary w-100"><i class="bi bi-list-ol"></i> Open Queue</a>
-        </div></div>
+<header class="page-head page-head--split">
+    <div>
+        <h1>Today’s queues</h1>
+        <p>Welcome back, {{ user.first_name|default:user.username }}. Open a queue to call the next number.</p>
     </div>
-    {% empty %}
-    <div class="col-12"><div class="card"><div class="card-body p-4 text-center text-muted">
-        No services yet. <a href="{% url 'service_create' %}">Add your first service</a>.
-    </div></div></div>
-    {% endfor %}
+    <a href="{% url 'service_manage_list' %}" class="btn btn-light"><i class="bi bi-gear"></i> Manage services</a>
+</header>
+
+<div class="stat-strip">
+    <div class="stat"><strong>{{ waiting_today }}</strong><span>Waiting today</span></div>
+    <div class="stat"><strong>{{ served_today }}</strong><span>Served today</span></div>
+    <div class="stat"><strong>{{ services|length }}</strong><span>Services</span></div>
+    <div class="stat"><strong>{{ student_count }}</strong><span>Registered students</span></div>
 </div>
+
+<section class="section">
+    {% if services %}
+    <ul class="row-list">
+        {% for s in services %}
+        <li class="q-row">
+            <div>
+                <h3>{{ s.name }}</h3>
+                <p class="muted"><span class="status {% if s.is_open %}status--open{% endif %}">{% if s.is_open %}Open{% else %}Closed{% endif %}</span> &nbsp;{{ s.office }}</p>
+            </div>
+            <p class="figure"><strong>{% if s.now_serving %}{{ s.now_serving.ticket_code }}{% else %}None{% endif %}</strong>now serving</p>
+            <p class="figure"><strong>{{ s.waiting_count }}</strong>waiting</p>
+            <a href="{% url 'queue_board' s.pk %}" class="btn btn-primary">Open queue</a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No services yet. <a href="{% url 'service_create' %}">Add your first service</a> so students can start queueing.</p>
+    {% endif %}
+</section>
 {% endblock %}
